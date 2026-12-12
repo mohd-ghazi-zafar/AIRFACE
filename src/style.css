@@ -1,0 +1,12 @@
+@import "tailwindcss";
+
+@layer base {
+    body {
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+}
+
+/* Mirror local self-view naturally without distorting text overlays */
+.video-mirror {
+    transform: scaleX(-1);
+}
