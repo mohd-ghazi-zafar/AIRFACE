@@ -249,6 +249,8 @@ export function renderLobby(container, { initialRoomCode = '', onJoinRoom }) {
         form.className = 'space-y-3';
 
         const codeInput = document.createElement('input');
+        codeInput.id = 'join-room-code';
+        codeInput.name = 'roomCode';
         codeInput.type = 'text';
         codeInput.required = true;
         codeInput.minLength = 8;
