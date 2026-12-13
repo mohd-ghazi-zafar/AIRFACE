@@ -1,4 +1,4 @@
-import { joinRoom } from '../lib/trystero/torrent.js';
+import { joinRoom } from '../lib/trystero/mqtt.js';
 import { MAX_PEERS, state, setState } from '../state/roomState.js';
 import { updatePeerStatsBadge } from '../ui/CallGrid.js';
 
