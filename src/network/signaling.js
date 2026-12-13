@@ -28,6 +28,10 @@ export async function connectToRoom({ roomCode, password = '', turnConfig = null
         password: password || undefined,
         maxUsers: MAX_PEERS,
         rtcConfig: buildRtcConfig(turnConfig),
+        relayUrls: [
+            'wss://broker.emqx.io:8084/mqtt',
+            'wss://broker.hivemq.com:8884/mqtt',
+        ],
     };
 
     const room = joinRoom(config, roomCode);
