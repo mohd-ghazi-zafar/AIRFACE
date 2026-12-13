@@ -85,26 +85,55 @@ export function renderCallGrid(container, state) {
         wrapper.appendChild(topBar);
     }
 
-    const totalTiles = 1 + state.peers.size;
-    const gridCols = totalTiles <= 1 ? 'grid-cols-1' : totalTiles <= 2 ? 'grid-cols-1 md:grid-cols-2' : 'grid-cols-1 sm:grid-cols-2';
-
-    const grid = document.createElement('div');
-    grid.className = `flex-1 grid ${gridCols} gap-3.5 auto-rows-fr`;
-
     const activeLocalStream = state.isScreenSharing && state.screenStream ? state.screenStream : state.localStream;
     const localCamOff = !state.isScreenSharing && (!state.camEnabled || state.audioOnlyFallback);
 
-    grid.appendChild(
-        createTile({
-            id: 'local',
-            label: state.isScreenSharing ? 'You (Screen)' : 'You',
-            stream: activeLocalStream,
-            isLocal: true,
-            mirror: !state.isScreenSharing,
-            camOff: localCamOff,
-            badgeText: state.audioOnlyFallback ? 'Audio-Only' : null,
-        })
-    );
+    const localTile = createTile({
+        id: 'local',
+        label: state.isScreenSharing ? 'You (Screen)' : 'You',
+        stream: activeLocalStream,
+        isLocal: true,
+        mirror: !state.isScreenSharing,
+        camOff: localCamOff,
+        badgeText: state.audioOnlyFallback ? 'Audio-Only' : null,
+    });
+
+    if (state.peers.size === 1) {
+        // FaceTime-style Picture-in-Picture for 2-person calls
+        const stage = document.createElement('div');
+        stage.className = 'relative flex-1 min-h-[65vh]';
+
+        const [[peerId, peer]] = state.peers.entries();
+        const hasVideo = Boolean(peer.stream && peer.stream.getVideoTracks().some((t) => t.enabled && t.readyState === 'live'));
+        const statsBadge = peer.stats
+            ? `${peer.stats.availKbps || 0} kbps${peer.stats.rttMs !== null ? ` · ${peer.stats.rttMs}ms` : ''}`
+            : peer.connectionState;
+
+        const remoteTile = createTile({
+            id: peerId,
+            label: `Peer ${peerId.slice(0, 6)}`,
+            stream: peer.stream,
+            isLocal: false,
+            mirror: false,
+            camOff: !hasVideo,
+            badgeText: statsBadge,
+        });
+        remoteTile.className += ' w-full h-full min-h-[65vh]';
+
+        localTile.className = 'absolute bottom-4 right-4 w-36 sm:w-48 aspect-video z-10 overflow-hidden rounded-2xl bg-[#eef1f5] shadow-[8px_8px_18px_rgba(15,23,42,0.22)] border-2 border-white/80 flex items-center justify-center';
+
+        stage.append(remoteTile, localTile);
+        wrapper.appendChild(stage);
+        container.appendChild(wrapper);
+        return;
+    }
+
+    const totalTiles = 1 + state.peers.size;
+    const gridCols = totalTiles <= 1 ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2';
+
+    const grid = document.createElement('div');
+    grid.className = `flex-1 grid ${gridCols} gap-3.5 auto-rows-fr`;
+    grid.appendChild(localTile);
 
     for (const [peerId, peer] of state.peers.entries()) {
         const hasVideo = Boolean(peer.stream && peer.stream.getVideoTracks().some((t) => t.enabled && t.readyState === 'live'));
