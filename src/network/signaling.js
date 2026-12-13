@@ -1,4 +1,4 @@
-import { joinRoom } from 'trystero';
+import { joinRoom } from '../lib/trystero/index.js';
 import { MAX_PEERS, state, setState } from '../state/roomState.js';
 import { updatePeerStatsBadge } from '../ui/CallGrid.js';
 
@@ -28,6 +28,12 @@ export async function connectToRoom({ roomCode, password = '', turnConfig = null
         password: password || undefined,
         maxUsers: MAX_PEERS,
         rtcConfig: buildRtcConfig(turnConfig),
+        relayUrls: [
+            'wss://relay.damus.io',
+            'wss://nos.lol',
+            'wss://relay.snort.social',
+            'wss://nostr.oxtr.dev',
+        ],
     };
 
     const room = joinRoom(config, roomCode);
