@@ -4,8 +4,38 @@ import { updatePeerStatsBadge } from '../ui/CallGrid.js';
 
 let activeRoom = null;
 
-function buildRtcConfig(turnConfig = null) {
-    const iceServers = [{ urls: 'stun:stun.l.google.com:19302' }];
+async function buildRtcConfig(turnConfig = null) {
+    let iceServers = [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun.relay.metered.ca:80' },
+        {
+            urls: 'turn:global.relay.metered.ca:80',
+            username: 'ec7e97d176b1851afe69f1f9',
+            credential: '54JJrUMXSrz7LKkK',
+        },
+        {
+            urls: 'turn:global.relay.metered.ca:443',
+            username: 'ec7e97d176b1851afe69f1f9',
+            credential: '54JJrUMXSrz7LKkK',
+        },
+        {
+            urls: 'turns:global.relay.metered.ca:443?transport=tcp',
+            username: 'ec7e97d176b1851afe69f1f9',
+            credential: '54JJrUMXSrz7LKkK',
+        },
+    ];
+
+    try {
+        const res = await fetch('https://airface.metered.live/api/v1/turn/credentials?apiKey=bcffd8e6e09e1627ab250cf505bc875dd11e');
+        if (res.ok) {
+            const dynamicServers = await res.json();
+            if (Array.isArray(dynamicServers) && dynamicServers.length > 0) {
+                iceServers = [{ urls: 'stun:stun.l.google.com:19302' }, ...dynamicServers];
+            }
+        }
+    } catch (_) {
+        // Fall back to static iceServers
+    }
 
     if (turnConfig && turnConfig.urls) {
         iceServers.push({
@@ -27,7 +57,7 @@ export async function connectToRoom({ roomCode, password = '', turnConfig = null
         appId: 'air-face.p2p.meet',
         password: password || undefined,
         maxUsers: MAX_PEERS,
-        rtcConfig: buildRtcConfig(turnConfig),
+        rtcConfig: await buildRtcConfig(turnConfig),
         relayUrls: [
             'wss://broker.emqx.io:8084/mqtt',
             'wss://broker.hivemq.com:8884/mqtt',
