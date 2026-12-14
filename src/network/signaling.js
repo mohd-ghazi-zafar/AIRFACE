@@ -1,4 +1,4 @@
-import { joinRoom } from '../lib/trystero/mqtt.js';
+import { joinRoom } from '../lib/trystero/supabase.js';
 import { MAX_PEERS, state, setState } from '../state/roomState.js';
 import { updatePeerStatsBadge } from '../ui/CallGrid.js';
 
@@ -53,15 +53,19 @@ export async function connectToRoom({ roomCode, password = '', turnConfig = null
         await disconnectFromRoom();
     }
 
+    const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
+    const supabaseKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
+
+    if (!supabaseUrl || !supabaseKey) {
+        throw new Error('Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY in environment.');
+    }
+
     const config = {
-        appId: 'air-face.p2p.meet',
+        appId: supabaseUrl,
+        supabaseKey,
         password: password || undefined,
         maxUsers: MAX_PEERS,
         rtcConfig: await buildRtcConfig(turnConfig),
-        relayUrls: [
-            'wss://broker.emqx.io:8084/mqtt',
-            'wss://broker.hivemq.com:8884/mqtt',
-        ],
     };
 
     const room = joinRoom(config, roomCode);
