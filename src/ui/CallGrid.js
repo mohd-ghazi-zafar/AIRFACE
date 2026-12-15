@@ -101,7 +101,7 @@ export function renderCallGrid(container, state) {
     if (state.peers.size === 1) {
         // FaceTime-style Picture-in-Picture for 2-person calls
         const stage = document.createElement('div');
-        stage.className = 'relative flex-1 min-h-[65vh]';
+        stage.className = 'relative flex-1 flex flex-col min-h-[60vh]';
 
         const [[peerId, peer]] = state.peers.entries();
         const hasVideo = Boolean(peer.stream && peer.stream.getVideoTracks().some((t) => t.enabled && t.readyState === 'live'));
@@ -118,9 +118,9 @@ export function renderCallGrid(container, state) {
             camOff: !hasVideo,
             badgeText: statsBadge,
         });
-        remoteTile.className += ' w-full h-full min-h-[65vh]';
+        remoteTile.className += ' flex-1 w-full h-full';
 
-        localTile.className = 'absolute bottom-4 right-4 w-36 sm:w-48 aspect-video z-10 overflow-hidden rounded-2xl bg-[#eef1f5] shadow-[8px_8px_18px_rgba(15,23,42,0.22)] border-2 border-white/80 flex items-center justify-center';
+        localTile.className = 'absolute bottom-3 right-3 w-28 sm:w-44 aspect-[3/4] sm:aspect-video z-10 overflow-hidden rounded-2xl bg-[#eef1f5] shadow-[8px_8px_18px_rgba(15,23,42,0.22)] border-2 border-white/80 flex items-center justify-center';
 
         stage.append(remoteTile, localTile);
         wrapper.appendChild(stage);
